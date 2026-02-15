@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💬 Chat Corporativo Pro</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* LOGIN */
+.login {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  width: 95%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  color: #333;
+}
+
+.login h2 {
+  text-align: center;
+  color: #667eea;
+  margin-bottom: 30px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  margin-top: 10px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* CHAT */
+.chat {
+  display: none;
+  width: 95%;
+  max-width: 1400px;
+  height: 95vh;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  color: #333;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 3px solid #667eea;
+  margin-bottom: 15px;
+}
+
+.topo h3 {
+  color: #667eea;
+  margin: 0;
+}
+
+.status-conexao {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4caf50;
+  margin-left: 10px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.btn-sair {
+  background: #f44336;
+  color: white;
+  padding: 10px 20px;
+  width: auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 15px;
+  height: calc(100% - 80px);
+}
+
+/* LATERAL */
+.lateral {
+  background: #f5f5f5;
+  padding: 15px;
+  border-radius: 15px;
+  overflow-y: auto;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.secao {
+  margin-bottom: 20px;
+}
+
+.secao-titulo {
+  font-weight: bold;
+  color: #667eea;
+  margin-bottom: 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.item {
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 5px 0;
+  transition: all 0.3s;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item:hover {
+  background: #667eea;
+  color: white;
+  transform: translateX(5px);
+}
+
+.status-online {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4caf50;
+}
+
+/* MENSAGENS */
+.area-mensagens {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.mensagens {
+  flex: 1;
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  overflow-y: auto;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.msg {
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f0f0f0;
+  max-width: 70%;
+  animation: slideIn 0.3s;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.msg b {
+  color: #667eea;
+  font-size: 13px;
+}
+
+.msg-texto {
+  margin: 5px 0;
+  word-wrap: break-word;
+}
+
+.msg-hora {
+  font-size: 11px;
+  color: #999;
+  margin-top: 5px;
+}
+
+.eu {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  margin-left: auto;
+}
+
+.eu b {
+  color: white;
+}
+
+.admin {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  border-left: 4px solid #c41e3a;
+}
+
+.admin b {
+  color: white;
+}
+
+.bot {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+  text-align: center;
+  max-width: 100%;
+  font-style: italic;
+}
+
+.fixada {
+  background: #ffc107;
+  color: #333;
+  border-left: 4px solid #ff9800;
+  position: relative;
+}
+
+.fixada::before {
+  content: "📌";
+  position: absolute;
+  top: 5px;
+  right: 10px;
+}
+
+img {
+  max-width: 300px;
+  max-height: 300px;
+  margin-top: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.arquivo {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 6px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s;
+}
+
+.arquivo:hover {
+  background: rgba(255,255,255,0.3);
+  transform: scale(1.05);
+}
+
+/* RODAPÉ */
+.rodape {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 15px;
+}
+
+.rodape input[type="text"] {
+  margin: 0;
+}
+
+.rodape input[type="file"] {
+  width: auto;
+  padding: 10px;
+}
+
+.btn-enviar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 10px 30px;
+  width: auto;
+}
+
+.btn-fixar {
+  background: #ffc107;
+  color: #333;
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-top: 5px;
+  width: auto;
+}
+
+.btn-excluir {
+  background: #f44336;
+  color: white;
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-left: 5px;
+  width: auto;
+}
+
+/* LOADING */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: #667eea;
+}
+
+.spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #667eea;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #764ba2;
+}
+
+/* NOTIFICAÇÃO */
+.notificacao {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #4caf50;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  animation: slideInRight 0.5s;
+  z-index: 1000;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.notificacao.erro {
+  background: #f44336;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .lateral {
+    max-height: 200px;
+  }
+  
+  .msg {
+    max-width: 85%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <h2>🔐 Acesso ao Chat Corporativo</h2>
+  
+  <input id="matricula" placeholder="Matrícula" required>
+  <input id="nome" placeholder="Nome Completo" required>
+  
+  <select id="grupo">
+    <option value="">Selecione o Grupo</option>
+    <option value="Grupo Geral">Grupo Geral</option>
+    <option value=""></option>
+    <option value=""></option>
+    <option value=""></option>
+    <option value=""></option>
+    <option value=""></option>
+    <option value=""></option>
+  </select>
+
+  <select id="tipo">
+    <option value="usuario">Usuário</option>
+    <option value="admin">Administrador</option>
+  </select>
+
+  <button onclick="entrar()" id="btnEntrar">Entrar no Chat</button>
+  
+  <div style="margin-top: 20px; text-align: center; font-size: 12px; color: #666;">
+    <p>⚠️ Configure a URL do Apps Script antes de usar</p>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat">
+  <div class="topo">
+    <div>
+      <h3 id="tituloGrupo">💬 Chat</h3>
+      <span id="infoUsuario" style="font-size: 12px; color: #666;"></span>
+    </div>
+    <div>
+      <span class="status-conexao" id="statusConexao" title="Conectado"></span>
+      <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- LATERAL -->
+    <div class="lateral">
+      <div class="secao">
+        <div class="secao-titulo">👥 Usuários Online (<span id="countOnline">0</span>)</div>
+        <div id="online"></div>
+      </div>
+      
+      <div class="secao">
+        <div class="secao-titulo">📌 Mensagens Fixadas</div>
+        <div id="fixadas"></div>
+      </div>
+      
+      <div class="secao">
+        <div class="secao-titulo">💡 Comandos</div>
+        <div style="font-size: 11px; padding: 10px; background: white; border-radius: 8px;">
+          /ajuda - Lista comandos<br>
+          /online - Usuários online<br>
+          /limpar - Limpar chat (admin)
+        </div>
+      </div>
+    </div>
+
+    <!-- ÁREA DE MENSAGENS -->
+    <div class="area-mensagens">
+      <div class="mensagens" id="mensagens">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Carregando mensagens...</p>
+        </div>
+      </div>
+
+      <div class="rodape">
+        <input type="text" id="texto" placeholder="Digite sua mensagem... (ou /ajuda para comandos)" onkeypress="if(event.key==='Enter') enviar()">
+        <input type="file" id="arquivo" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="previewArquivo()">
+        <button class="btn-enviar" onclick="enviar()">📤 Enviar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<audio id="som">
+  <source src="https://actions.google.com/sounds/v1/cartoon/slide_whistle.ogg" type="audio/ogg">
+</audio>
+
+<script>
+// ============================================
+// CONFIGURAÇÃO - COLE SUA URL DO APPS SCRIPT AQUI
+// ============================================
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjuMAMGieJnpaN72KlKxamHJRyP2mRFHfd8pu8wIH23sQaZmADGA8XW6e1Ok41OO3G/exec";
+
+// Variáveis Globais
+let usuario = "";
+let matricula = "";
+let grupo = "";
+let tipo = "usuario";
+let ultimaAtualizacao = new Date().getTime();
+let intervalAtualizacao = null;
+
+// ============================================
+// FUNÇÕES DE INTEGRAÇÃO COM GOOGLE SHEETS
+// ============================================
+
+async function fazerRequisicao(acao, dados = {}) {
+  try {
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors', // Importante para Apps Script
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        acao: acao,
+        ...dados
+      })
+    });
+    
+    // Com no-cors, não podemos ler a resposta diretamente
+    // Usamos GET para ler dados
+    if (acao !== 'salvarMensagem' && acao !== 'atualizarOnline' && acao !== 'fixarMensagem') {
+      const getResponse = await fetch(`${APPS_SCRIPT_URL}?acao=${acao}&grupo=${grupo}&timestamp=${Date.now()}`);
+      return await getResponse.json();
+    }
+    
+    return { success: true };
+  } catch (erro) {
+    console.error("Erro na requisição:", erro);
+    mostrarNotificacao("Erro de conexão com o servidor", "erro");
+    return null;
+  }
+}
+
+async function carregarMensagens() {
+  const dados = await fazerRequisicao('listarMensagens', { grupo });
+  if (dados && dados.mensagens) {
+    renderizarMensagens(dados.mensagens);
+  }
+}
+
+async function carregarOnline() {
+  const dados = await fazerRequisicao('listarOnline', { grupo });
+  if (dados && dados.usuarios) {
+    renderizarOnline(dados.usuarios);
+  }
+}
+
+async function carregarFixadas() {
+  const dados = await fazerRequisicao('listarFixadas', { grupo });
+  if (dados && dados.fixadas) {
+    renderizarFixadas(dados.fixadas);
+  }
+}
+
+// ============================================
+// FUNÇÕES DE ENTRADA E SAÍDA
+// ============================================
+
+async function entrar() {
+  const btnEntrar = document.getElementById("btnEntrar");
+  btnEntrar.disabled = true;
+  btnEntrar.innerText = "Conectando...";
+  
+  matricula = document.getElementById("matricula").value.trim();
+  usuario = document.getElementById("nome").value.trim();
+  grupo = document.getElementById("grupo").value;
+  tipo = document.getElementById("tipo").value;
+
+  if (!usuario || !matricula || !grupo) {
+    mostrarNotificacao("Preencha todos os campos!", "erro");
+    btnEntrar.disabled = false;
+    btnEntrar.innerText = "Entrar no Chat";
+    return;
+  }
+
+  if (APPS_SCRIPT_URL === "COLE_SUA_URL_AQUI") {
+    mostrarNotificacao("Configure a URL do Apps Script primeiro!", "erro");
+    btnEntrar.disabled = false;
+    btnEntrar.innerText = "Entrar no Chat";
+    return;
+  }
+
+  // Registrar usuário online
+  await fazerRequisicao('atualizarOnline', {
+    usuario: usuario,
+    matricula: matricula,
+    grupo: grupo,
+    tipo: tipo,
+    status: 'online'
+  });
+
+  // Enviar mensagem de entrada
+  await fazerRequisicao('salvarMensagem', {
+    usuario: 'BOT',
+    matricula: 'SISTEMA',
+    grupo: grupo,
+    mensagem: `${usuario} entrou no grupo`,
+    tipo: 'bot'
+  });
+
+  // Mostrar interface do chat
+  document.getElementById("login").style.display = "none";
+  document.getElementById("chat").style.display = "block";
+  document.getElementById("tituloGrupo").innerText = `💬 ${grupo}`;
+  document.getElementById("infoUsuario").innerText = `Logado como: ${usuario} (${matricula}) - ${tipo}`;
+
+  // Iniciar atualizações automáticas
+  await atualizarTudo();
+  intervalAtualizacao = setInterval(atualizarTudo, 3000); // Atualiza a cada 3 segundos
+
+  mostrarNotificacao("Conectado com sucesso!", "sucesso");
+}
+
+async function sair() {
+  // Atualizar status para offline
+  await fazerRequisicao('atualizarOnline', {
+    usuario: usuario,
+    matricula: matricula,
+    grupo: grupo,
+    tipo: tipo,
+    status: 'offline'
+  });
+
+  // Enviar mensagem de saída
+  await fazerRequisicao('salvarMensagem', {
+    usuario: 'BOT',
+    matricula: 'SISTEMA',
+    grupo: grupo,
+    mensagem: `${usuario} saiu do grupo`,
+    tipo: 'bot'
+  });
+
+  clearInterval(intervalAtualizacao);
+  location.reload();
+}
+
+// ============================================
+// FUNÇÕES DE ENVIO DE MENSAGENS
+// ============================================
+
+async function enviar() {
+  const textoInput = document.getElementById("texto");
+  const arquivoInput = document.getElementById("arquivo");
+  
+  let texto = textoInput.value.trim();
+  let arquivo = arquivoInput.files[0];
+
+  // Processar comandos
+  if (texto.startsWith("/")) {
+    await processarComando(texto);
+    textoInput.value = "";
+    return;
+  }
+
+  if (!texto && !arquivo) {
+    mostrarNotificacao("Digite uma mensagem ou selecione um arquivo", "erro");
+    return;
+  }
+
+  // Se houver arquivo, converter para base64
+  if (arquivo) {
+    const reader = new FileReader();
+    reader.onload = async function() {
+      await salvarMensagem(texto, reader.result, arquivo.name);
+    };
+    reader.readAsDataURL(arquivo);
+  } else {
+    await salvarMensagem(texto, null, null);
+  }
+
+  textoInput.value = "";
+  arquivoInput.value = "";
+}
+
+async function salvarMensagem(texto, arquivo, nomeArquivo) {
+  const resultado = await fazerRequisicao('salvarMensagem', {
+    usuario: usuario,
+    matricula: matricula,
+    grupo: grupo,
+    mensagem: texto,
+    arquivo: arquivo,
+    nomeArquivo: nomeArquivo,
+    tipo: tipo
+  });
+
+  if (resultado) {
+    // Tocar som de notificação
+    document.getElementById("som").play().catch(() => {});
+    
+    // Atualizar mensagens imediatamente
+    await carregarMensagens();
+  }
+}
+
+// ============================================
+// FUNÇÕES DE COMANDOS
+// ============================================
+
+async function processarComando(cmd) {
+  let resposta = "";
+
+  switch(cmd.toLowerCase()) {
+    case "/ajuda":
+      resposta = "📋 Comandos disponíveis:\n/ajuda - Lista de comandos\n/online - Usuários online\n" +
+                 (tipo === 'admin' ? "/limpar - Limpar chat (apenas admin)" : "");
+      break;
+    
+    case "/online":
+      const dados = await fazerRequisicao('listarOnline', { grupo });
+      if (dados && dados.usuarios) {
+        resposta = `👥 Usuários online (${dados.usuarios.length}):\n` + 
+                   dados.usuarios.map(u => `• ${u.usuario} (${u.matricula})`).join('\n');
+      }
+      break;
+    
+    case "/limpar":
+      if (tipo === 'admin') {
+        if (confirm("Deseja realmente limpar todas as mensagens do grupo?")) {
+          await fazerRequisicao('limparMensagens', { grupo });
+          resposta = "🧹 Chat limpo pelo administrador";
+        }
+      } else {
+        resposta = "❌ Comando disponível apenas para administradores";
+      }
+      break;
+    
+    default:
+      resposta = "❓ Comando não reconhecido. Use /ajuda para ver os comandos disponíveis.";
+  }
+
+  if (resposta) {
+    await fazerRequisicao('salvarMensagem', {
+      usuario: 'BOT',
+      matricula: 'SISTEMA',
+      grupo: grupo,
+      mensagem: resposta,
+      tipo: 'bot'
+    });
+    await carregarMensagens();
+  }
+}
+
+// ============================================
+// FUNÇÕES DE RENDERIZAÇÃO
+// ============================================
+
+function renderizarMensagens(mensagens) {
+  const area = document.getElementById("mensagens");
+  area.innerHTML = "";
+
+  if (mensagens.length === 0) {
+    area.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">Nenhuma mensagem ainda. Seja o primeiro a enviar!</div>';
+    return;
+  }
+
+  mensagens.forEach((msg, index) => {
+    const div = document.createElement("div");
+    div.className = "msg";
+    
+    // Aplicar classes especiais
+    if (msg.usuario === usuario) div.classList.add("eu");
+    if (msg.tipo === "admin" && msg.usuario !== usuario) div.classList.add("admin");
+    if (msg.tipo === "bot") div.classList.add("bot");
+    
+    // Nome do usuário
+    let conteudo = `<b>${msg.usuario}</b>`;
+    
+    // Mensagem de texto
+    if (msg.mensagem) {
+      conteudo += `<div class="msg-texto">${msg.mensagem}</div>`;
+    }
+    
+    // Arquivo/Imagem
+    if (msg.arquivo) {
+      if (msg.nomeArquivo && msg.nomeArquivo.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
+        conteudo += `<br><img src="${msg.arquivo}" onclick="window.open(this.src)" title="Clique para ampliar">`;
+      } else {
+        const nomeExibicao = msg.nomeArquivo || 'arquivo';
+        conteudo += `<a class="arquivo" download="${nomeExibicao}" href="${msg.arquivo}">📎 ${nomeExibicao}</a>`;
+      }
+    }
+    
+    // Hora
+    conteudo += `<div class="msg-hora">${msg.hora || new Date(msg.timestamp).toLocaleTimeString()}</div>`;
+    
+    div.innerHTML = conteudo;
+    
+    // Botões de admin
+    if (tipo === "admin" && msg.tipo !== "bot") {
+      const divBotoes = document.createElement("div");
+      divBotoes.style.marginTop = "8px";
+      
+      const btnFixar = document.createElement("button");
+      btnFixar.className = "btn-fixar";
+      btnFixar.innerText = "📌 Fixar";
+      btnFixar.onclick = () => fixarMensagem(msg.mensagem, index);
+      
+      const btnExcluir = document.createElement("button");
+      btnExcluir.className = "btn-excluir";
+      btnExcluir.innerText = "🗑️ Excluir";
+      btnExcluir.onclick = () => excluirMensagem(index);
+      
+      divBotoes.appendChild(btnFixar);
+      divBotoes.appendChild(btnExcluir);
+      div.appendChild(divBotoes);
+    }
+    
+    area.appendChild(div);
+  });
+
+  // Scroll para o final
+  area.scrollTop = area.scrollHeight;
+}
+
+function renderizarOnline(usuarios) {
+  const lista = document.getElementById("online");
+  const count = document.getElementById("countOnline");
+  
+  lista.innerHTML = "";
+  count.innerText = usuarios.length;
+
+  if (usuarios.length === 0) {
+    lista.innerHTML = '<div style="color: #999; font-size: 12px; padding: 5px;">Nenhum usuário online</div>';
+    return;
+  }
+
+  usuarios.forEach(u => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<span class="status-online"></span> ${u.usuario}`;
+    lista.appendChild(div);
+  });
+}
+
+function renderizarFixadas(fixadas) {
+  const container = document.getElementById("fixadas");
+  container.innerHTML = "";
+
+  if (fixadas.length === 0) {
+    container.innerHTML = '<div style="color: #999; font-size: 12px; padding: 5px;">Nenhuma mensagem fixada</div>';
+    return;
+  }
+
+  fixadas.forEach(fix => {
+    const div = document.createElement("div");
+    div.className = "msg fixada";
+    div.innerHTML = `<div style="font-size: 11px;"><b>${fix.usuario}</b></div>${fix.mensagem}`;
+    container.appendChild(div);
+  });
+}
+
+// ============================================
+// FUNÇÕES AUXILIARES
+// ============================================
+
+async function fixarMensagem(mensagem, index) {
+  await fazerRequisicao('fixarMensagem', {
+    usuario: usuario,
+    grupo: grupo,
+    mensagem: mensagem
+  });
+  
+  mostrarNotificacao("Mensagem fixada com sucesso!", "sucesso");
+  await carregarFixadas();
+}
+
+async function excluirMensagem(index) {
+  if (confirm("Deseja realmente excluir esta mensagem?")) {
+    await fazerRequisicao('excluirMensagem', {
+      grupo: grupo,
+      index: index
+    });
+    
+    mostrarNotificacao("Mensagem excluída", "sucesso");
+    await carregarMensagens();
+  }
+}
+
+async function atualizarTudo() {
+  await Promise.all([
+    carregarMensagens(),
+    carregarOnline(),
+    carregarFixadas()
+  ]);
+  
+  // Atualizar status de conexão
+  const statusConexao = document.getElementById("statusConexao");
+  if (statusConexao) {
+    statusConexao.style.background = "#4caf50";
+    statusConexao.title = "Conectado";
+  }
+}
+
+function previewArquivo() {
+  const arquivo = document.getElementById("arquivo").files[0];
+  if (arquivo) {
+    mostrarNotificacao(`Arquivo selecionado: ${arquivo.name}`, "sucesso");
+  }
+}
+
+function mostrarNotificacao(mensagem, tipo = "sucesso") {
+  const notif = document.createElement("div");
+  notif.className = `notificacao ${tipo}`;
+  notif.innerText = mensagem;
+  
+  document.body.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 3000);
+}
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+
+// Limpar campos ao carregar
+window.onload = function() {
+  document.getElementById("matricula").value = "";
+  document.getElementById("nome").value = "";
+  document.getElementById("texto").value = "";
+};
+
+// Confirmar antes de sair
+window.onbeforeunload = function() {
+  if (usuario) {
+    return "Tem certeza que deseja sair do chat?";
+  }
+};
+</script>
+
+</body>
+</html>
